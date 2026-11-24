@@ -1,0 +1,45 @@
+name: Update mediaremote-adapter
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: ungive/mediaremote-adapter branch, tag or commit (blank = default branch)
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  update:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/checkout@v4
+        with:
+          repository: ungive/mediaremote-adapter
+          ref: ${{ inputs.ref }}
+          path: upstream
+
+      - name: Build
+        run: |
+          cmake -S upstream -B upstream/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"
+          cmake --build upstream/build --config Release
+
+      - name: Copy into resources
+        run: |
+          dest=src/main/resources/org/polyfrost/mediasession/macos
+          rm -f "$dest/MediaRemoteAdapter.framework.zip"
+          ditto -c -k --sequesterRsrc --keepParent upstream/build/MediaRemoteAdapter.framework "$dest/MediaRemoteAdapter.framework.zip"
+          cp upstream/bin/mediaremote-adapter.pl "$dest/mediaremote-adapter.pl"
+          cp upstream/LICENSE "$dest/mediaremote-adapter.LICENSE"
+          echo "sha=$(git -C upstream rev-parse --short HEAD)" >> "$GITHUB_ENV"
+          rm -rf upstream
+
+      - uses: peter-evans/create-pull-request@v7
+        with:
+          branch: update-mediaremote-adapter
+          title: Update mediaremote-adapter to ${{ env.sha }}
+          commit-message: "chore: update mediaremote-adapter to ${{ env.sha }}"
+          body: Built from ungive/mediaremote-adapter@${{ env.sha }} on macOS.
