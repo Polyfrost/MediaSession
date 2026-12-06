@@ -11,6 +11,7 @@ import org.polyfrost.mediasession.internal.backend.linux.LinuxMedia
  * @property lengthMs Track length, or 0 if unknown.
  * @property artBytes Cover bytes, on backends that provide them directly.
  * @property sampledAtMs When the snapshot was taken, per [System.currentTimeMillis].
+ * @property rate Playback speed, 1.0 being normal.
  */
 data class MediaInfo(
     val player: String,
@@ -25,10 +26,11 @@ data class MediaInfo(
     val canToggle: Boolean,
     val artBytes: ByteArray? = null,
     val sampledAtMs: Long = System.currentTimeMillis(),
+    val rate: Double = 1.0,
 ) {
     /** [positionMs] advanced to [nowMs] while playing, capped at [lengthMs]. */
     fun positionAt(nowMs: Long): Long {
-        val elapsed = if (playing) (nowMs - sampledAtMs).coerceAtLeast(0L) else 0L
+        val elapsed = if (playing) ((nowMs - sampledAtMs).coerceAtLeast(0L) * rate).toLong() else 0L
         val position = positionMs + elapsed
         return if (lengthMs > 0) position.coerceAtMost(lengthMs) else position
     }
@@ -56,10 +58,10 @@ data class MediaInfo(
             player == other.player && title == other.title && artist == other.artist && artUrl == other.artUrl &&
             playing == other.playing && positionMs == other.positionMs && lengthMs == other.lengthMs &&
             canPrevious == other.canPrevious && canNext == other.canNext && canToggle == other.canToggle &&
-            artBytes.contentEquals(other.artBytes) && sampledAtMs == other.sampledAtMs
+            artBytes.contentEquals(other.artBytes) && sampledAtMs == other.sampledAtMs && rate == other.rate
 
     override fun hashCode(): Int =
-        listOf(player, title, artist, artUrl, playing, positionMs, lengthMs, canPrevious, canNext, canToggle, sampledAtMs)
+        listOf(player, title, artist, artUrl, playing, positionMs, lengthMs, canPrevious, canNext, canToggle, sampledAtMs, rate)
             .hashCode() * 31 + artBytes.contentHashCode()
 }
 

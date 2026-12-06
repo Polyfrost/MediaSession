@@ -102,6 +102,7 @@ internal object MacMedia : MediaBackend {
             canNext = true,
             canToggle = true,
             sampledAtMs = nowMs,
+            rate = rate,
         )
     }
 
