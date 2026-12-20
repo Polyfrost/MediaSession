@@ -14,9 +14,6 @@ repositories {
 dependencies {
     implementation("com.google.code.gson:gson:2.13.2")
     implementation("net.java.dev.jna:jna:5.17.0")
-
-    testImplementation("org.junit.jupiter:junit-jupiter:5.13.4")
-    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
 java {
@@ -27,8 +24,6 @@ java {
 tasks.withType<JavaCompile>().configureEach { options.release = 16 }
 
 kotlin.compilerOptions.jvmTarget = JvmTarget.JVM_16
-
-tasks.test { useJUnitPlatform() }
 
 publishing {
     repositories {
