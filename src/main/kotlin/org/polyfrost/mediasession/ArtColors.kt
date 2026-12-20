@@ -1,5 +1,3 @@
-@file:JvmName("ArtColors")
-
 package org.polyfrost.mediasession
 
 private const val SAMPLE = 24

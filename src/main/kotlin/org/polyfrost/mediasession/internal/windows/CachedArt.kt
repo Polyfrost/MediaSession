@@ -1,4 +1,4 @@
-package org.polyfrost.mediasession.internal.backend.windows
+package org.polyfrost.mediasession.internal.windows
 
 private const val RETRY_MS = 1_000L
 private const val MAX_RETRY_MS = 15_000L
